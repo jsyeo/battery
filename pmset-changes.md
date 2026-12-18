@@ -42,4 +42,25 @@ Note battery % before closing the lid for a few hours, then compare.
 Baseline before changes: ~3.6%/h asleep.
 
 Date applied: 2026-12-17 (verified with pmset -g custom)
-Result after: (pending - test the night of 2026-12-17 to 2026-12-18: charge, unplug, sleep)
+
+## Result (tested night of 2026-12-17 to 2026-12-18)
+Verified with `pmset -g custom` on 2026-12-18: all three settings still applied.
+
+| Sleep | Start | End | Drain |
+|---|---|---|---|
+| Overnight (lid closed) | 01:55, 80% | 09:56, 80% | ~0%/h over ~8h |
+| Morning (lid closed) | 10:03, 79% | 11:31, 79% | ~0%/h over ~1.5h |
+
+Baseline was ~3.6%/h, so the fix worked. Every sleep logged `TCPKeepAlive=disabled`, and every wake was "from Hibernate".
+The steep drops in the Battery chart were while awake (e.g. down to 1% at 23:28 on Dec 17), not sleep drain.
+
+## Why wake takes ~2.3 s
+| | Wake type | WakeTime |
+|---|---|---|
+| Before (mode 3) | Deep Idle | ~0.19 s |
+| After (mode 25) | Hibernate | 2.2-2.9 s (2.32 s overnight) |
+
+- Mode 25 powers RAM off, so wake must read the saved memory image from SSD (`/var/vm/sleepimage`, 2 GB) back into 16 GB RAM. Mode 3 kept RAM powered, so wake was near-instant.
+- The ~2.1 s extra is the inherent cost of this trade-off. It is not a fault.
+- To get fast wake back, revert `hibernatemode` to 3 (see Undo). Expect some drain to return.
+- Untested middle option: keep mode 3 for short sleeps with a lower `standbydelaylow`/`standbydelayhigh`, so it only hibernates after a long sleep.
