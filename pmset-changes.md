@@ -161,3 +161,30 @@ Conclusion: mode 25 was the real fix. Mode 3 brings the ~3.5%/h drain back, with
 4. [ ] Optional: after that, decide on AC-only mode 3 (see "Next steps", step 5). Caveat: unplugging while asleep keeps the mode 3 drain until it hibernates.
 
 Current state: mode 25 on both profiles (verified 2026-12-18 with pmset -g custom). powernap 0 and tcpkeepalive 0 on battery.
+
+## Diagnosis: why is sleep drain ~3.4%/h? (2026-12-18)
+Status: cause unknown. `hibernatemode 25` hides it by powering RAM off; it is a workaround, not a fix.
+
+What the data shows:
+- Drain is about 1.4 W while asleep (3.4% of ~42 Wh per hour). A healthy M2 Air in Deep Idle loses well under 1%/h.
+- Battery health (81%, 3628/4563 mAh) is not the cause. Lower capacity makes the same draw cost only ~1.2x more percent per hour, so it would give about 1%/h at worst.
+- The drain is steady. Sleeps on battery with mode 3 lost 2.2-3.9%/h on every day logged (Dec 12-18). There were no good days, so it is a constant background draw, not random wakes.
+- Dark wakes last about 5 s each and are not the main drain.
+- Nothing is plugged into the USB-C ports. No Bluetooth device is connected.
+- The VPN has run since before macOS 27.2.1, so it is unlikely to be the change that caused this. (The "VPN" item in System Settings is a standard pane on every Mac, not evidence of a VPN app.)
+- Timeline: last update before 27 was macOS 14.6.1 on 2024-08-19. macOS 27.2.1 was installed on 2026-11-16. The power logs only go back to 2026-12-11, so they cannot show how the drain looked before the update.
+
+Possible causes (not confirmed):
+- macOS 27.2.1: a sleep bug or a background component stopping the chip from reaching its lowest-power sleep.
+- Third-party software or login items keeping the chip from its deepest sleep.
+- Hardware: Wi-Fi or Bluetooth chip stuck at high power, or a battery fault. Less likely (Battery Health: Normal, 748 cycles).
+
+Checks to do:
+1. [ ] Note when the drain was first noticed. Right after mid-November points to macOS 27.2.1. Gradual over months points to battery or hardware.
+2. [ ] Run Apple Diagnostics. Shut down, hold the power button until startup options appear, then press Cmd+D. It can flag a hardware fault.
+3. [ ] Fresh user account test: create a test account, log in only there, and run the overnight sleep test on mode 3 (battery, charged to ~80%, lid closed 6-8 h, note % before and after). If the drain disappears, a login item or background app in the main account is the cause. Then find it by disabling login items one at a time.
+4. [ ] If Diagnostics is clean and the test account still drains, contact Apple Support with these logs, since it may be macOS or a hardware fault.
+
+Remember: change `hibernatemode` back to 25 after each mode 3 test (`sudo pmset -a hibernatemode 25`).
+
+Results: (pending)
