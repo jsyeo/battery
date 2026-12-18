@@ -134,4 +134,16 @@ Decision:
 - Drain around 3%/h: mode 25 was the real fix. Go back with `sudo pmset -a hibernatemode 25`, then try the standby-delay compromise in "Next steps" (steps 2-4).
 - In between (1-2%/h): your call. Check the log for dark wakes and what caused them.
 
-Results: (pending)
+Results (checked 2026-12-18 21:07):
+- Sleep started about 17:00 at 80%. At 21:06 it was 67%, then 66% in the screenshot. That is about 14% in about 4.1 h, or about 3.4%/h.
+- Hourly drain while asleep stayed steady: 76% at 18:15, 74% at 18:55, 71% at 19:56, 67% at 20:57. That is about 3%/h.
+- Every sleep was "Deep Idle", never Hibernate, as expected for mode 3. Wake time was 0.16-0.21 s.
+- Dark wakes were short (about 5 s) and mostly hourly Maintenance wakes. Between 18:15 and 18:56 there were about 8 in a row from wifibt/bluetooth, each only a few seconds. They are not the main drain.
+
+| | Mode 25 (Test 1) | Mode 3 (Test 2) |
+|---|---|---|
+| Drain asleep | ~0%/h | ~3.4%/h |
+| Wake time | 2.2-2.9 s | 0.16-0.21 s |
+| Wake type | Hibernate | Deep Idle |
+
+Conclusion: mode 25 was the real fix. Mode 3 brings the ~3.5%/h drain back, with `powernap 0` and `tcpkeepalive 0` kept on battery. So the drain happens while the Mac sits in Deep Idle with RAM powered, not from wakes. Next: try the standby-delay compromise (see "Next steps", steps 1-4).
