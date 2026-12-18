@@ -64,3 +64,41 @@ The steep drops in the Battery chart were while awake (e.g. down to 1% at 23:28 
 - The ~2.1 s extra is the inherent cost of this trade-off. It is not a fault.
 - To get fast wake back, revert `hibernatemode` to 3 (see Undo). Expect some drain to return.
 - Untested middle option: keep mode 3 for short sleeps with a lower `standbydelaylow`/`standbydelayhigh`, so it only hibernates after a long sleep.
+
+## Next steps: fix the long wake time (goal: keep ~0%/h drain, get wake back near 0.2 s)
+Status: not started. Decide with the data below, then try one change at a time.
+
+Known so far:
+- Wake time: 0.19 s with mode 3 (Deep Idle) vs 2.2-2.9 s with mode 25 (Hibernate).
+- Under mode 3 the drain was 3.6%/h. Under mode 25 it is ~0%/h.
+- Old `HibernateStats` log lines (mode 3) show `standbydelaylow=0 standbydelayhigh=0`. The stock values are 0, so it is unclear if the standby delays are honored on this M2 MacBook Air. Check this first.
+
+Steps:
+1. [ ] Read `man pmset` for `standbydelaylow`, `standbydelayhigh` and `highstandbythreshold`, and note whether they apply to Apple silicon.
+2. [ ] Try mode 3 plus a short standby delay, battery only:
+   ```
+   sudo pmset -b hibernatemode 3
+   sudo pmset -b standbydelaylow 600
+   sudo pmset -b standbydelayhigh 600
+   sudo pmset -b highstandbythreshold 100
+   pmset -g custom
+   ```
+   Idea: short sleeps wake fast (RAM kept), and sleeps longer than 10 min drop into hibernate, so overnight drain stays low.
+3. [ ] Test over two sleeps:
+   - Short (about 5 min): check `WakeTime` is about 0.2 s.
+   - Long (overnight): compare battery % before and after against 0%/h, and check the log shows hibernate.
+   ```
+   pmset -g log | grep -E "Sleep  |Wake  |WakeTime" | tail
+   ```
+4. [ ] If the standby delay is ignored or drain returns, go back to mode 25:
+   ```
+   sudo pmset -b hibernatemode 25
+   ```
+   The 2.3 s wake is then the accepted cost.
+5. [ ] Optional: make mode 25 battery-only with `-b`, so AC wake stays fast (AC has `hibernatemode 25` now from `-a`):
+   ```
+   sudo pmset -c hibernatemode 3
+   ```
+6. [ ] Record the results and the final settings in this file.
+
+Rollback to the original settings is in the Undo section above.
