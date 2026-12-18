@@ -102,3 +102,36 @@ Steps:
 6. [ ] Record the results and the final settings in this file.
 
 Rollback to the original settings is in the Undo section above.
+
+## Test 2: mode 3 on both battery and AC (planned 2026-12-18 night)
+Goal: find out if the 3.6%/h drain returns once `hibernatemode` is back to 3, with `powernap 0` and `tcpkeepalive 0` kept on battery.
+
+Change (run this yourself, it needs a password):
+```
+sudo pmset -a hibernatemode 3
+pmset -g custom
+```
+Expect `hibernatemode 3` on both Battery Power and AC Power, with `powernap 0` and `tcpkeepalive 0` on battery.
+
+Test:
+1. [ ] Charge to about 80% and note the exact battery % and the time.
+2. [ ] Unplug the charger, close the lid, and leave it for at least 6-8 hours. Do not wake it in between.
+3. [ ] On waking, note the battery % and time right away, before plugging in.
+4. [ ] Pull the numbers from the log:
+   ```
+   pmset -g log | grep -E "Sleep  |Wake  |DarkWake|WakeTime" | tail -30
+   ```
+
+What to compare:
+| | Mode 25 (Test 1) | Mode 3 (Test 2) |
+|---|---|---|
+| Drain asleep | ~0%/h | (fill in) |
+| Wake time | 2.2-2.9 s | (fill in) |
+| Wake type | Hibernate | (fill in) |
+
+Decision:
+- Drain near 0%/h: keep mode 3 and the fast wake. Done.
+- Drain around 3%/h: mode 25 was the real fix. Go back with `sudo pmset -a hibernatemode 25`, then try the standby-delay compromise in "Next steps" (steps 2-4).
+- In between (1-2%/h): your call. Check the log for dark wakes and what caused them.
+
+Results: (pending)
