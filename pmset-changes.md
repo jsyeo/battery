@@ -149,7 +149,7 @@ Results (checked 2026-12-18 21:07):
 Conclusion: mode 25 was the real fix. Mode 3 brings the ~3.5%/h drain back, with `powernap 0` and `tcpkeepalive 0` kept on battery. So the drain happens while the Mac sits in Deep Idle with RAM powered, not from wakes. Next: try the standby-delay compromise (see "Next steps", steps 1-4).
 
 ## Plan after Test 2 (2026-12-18 evening)
-1. [ ] Go back to mode 25 on both profiles (run yourself, needs a password):
+1. [x] Go back to mode 25 on both profiles (run yourself, needs a password):
    ```
    sudo pmset -a hibernatemode 25
    pmset -g custom
@@ -160,4 +160,4 @@ Conclusion: mode 25 was the real fix. Mode 3 brings the ~3.5%/h drain back, with
 3. [ ] If the compromise fails, mode 25 stays as the final setting.
 4. [ ] Optional: after that, decide on AC-only mode 3 (see "Next steps", step 5). Caveat: unplugging while asleep keeps the mode 3 drain until it hibernates.
 
-Current state: mode 3 on both profiles until step 1 is done and verified.
+Current state: mode 25 on both profiles (verified 2026-12-18 with pmset -g custom). powernap 0 and tcpkeepalive 0 on battery.
